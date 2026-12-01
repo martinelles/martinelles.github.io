@@ -1,46 +1,21 @@
 <script lang="ts">
 	import '../app.css';
-	import { setContext, type Snippet } from 'svelte';
+	import { type Snippet } from 'svelte';
 	import { beforeNavigate } from '$app/navigation';
 	import { page, updated } from '$app/state';
 	import BarraAbas, { type Aba } from '$lib/componentes/feed/BarraAbas.svelte';
 	import PopupEntrar from '$lib/componentes/feed/PopupEntrar.svelte';
-	import { criarRepositorio } from '$lib/feed/conteudo';
-	import { carregarErros, semearErros } from '$lib/feed/erros.svelte';
-	import { carregarFoco, garantirFoco } from '$lib/feed/foco.svelte';
-	import { carregarInteracoes, interacoes } from '$lib/feed/interacoes.svelte';
-	import { aplicar, tomarPendente } from '$lib/feed/pedidoLogin.svelte';
-	import { carregarTema } from '$lib/tema.svelte';
-	import { armazenamentoAtual, sincronizarAoAbrir } from '$lib/conta/sessao.svelte';
-	import { carregarMarcas } from '$lib/missoes/marcas.svelte';
-	import { carregarExtras } from '$lib/missoes/extras.svelte';
+	import { criarRepositorio, definirRepositorio } from '$lib/feed/conteudo';
+	import { interacoes } from '$lib/feed/interacoes.svelte';
+	import { conta } from '$lib/conta/sessao.svelte';
+	import { inicializarApp } from '$lib/inicializar';
 
 	let { children }: { children: Snippet } = $props();
 
-	// Uma vez por aba: o layout raiz não é refeito ao navegar. O tema chega ao mesmo valor que o
-	// script inline de app.html já pôs (sem piscar) e passa a seguir o aparelho e o seletor.
-	carregarInteracoes(armazenamentoAtual());
-	// Caderno de erros: na primeira visita nasce das questões já erradas nas interações.
-	carregarErros(armazenamentoAtual());
-	semearErros(armazenamentoAtual());
-	garantirFoco();
-	carregarTema(armazenamentoAtual());
-	carregarMarcas(armazenamentoAtual());
-	carregarExtras(armazenamentoAtual());
-	// Logado: traz do servidor o que lá é mais novo e, se algo mudou, os stores leem de novo.
-	void sincronizarAoAbrir(() => {
-		const arm = armazenamentoAtual();
-		carregarInteracoes(arm);
-		carregarErros(arm);
-		carregarFoco(arm);
-		carregarTema(arm);
-		carregarMarcas(arm);
-		carregarExtras(arm);
-	}).then(() => {
-		// Voltando do popup de login: a interação que o pediu entra depois da sincronização, para ser a mais nova.
-		const p = tomarPendente();
-		if (p) aplicar(p);
-	});
+	inicializarApp();
+
+	const dentroDeIframe = typeof window !== 'undefined' && window !== window.parent;
+
 	// Saiu versão nova (deploy) com o app aberto: a próxima navegação carrega a página inteira, para
 	// não seguir com o código antigo (que, por exemplo, abria as Missões numa aba sem o menu).
 	beforeNavigate(({ willUnload, to }) => {
@@ -49,7 +24,7 @@
 
 	// Um repositório por aba: feed, salvos e painel dividem o cache de índice e lotes
 	// (as páginas leem com getContext('repositorio')).
-	setContext('repositorio', criarRepositorio());
+	definirRepositorio(criarRepositorio());
 
 	const aba = $derived.by((): Aba => {
 		const caminho = page.url.pathname;
@@ -77,12 +52,19 @@
 	</div>
 {/if}
 
+{#if conta.sincronizando}
+	<div class="sincronizando" role="status" aria-label="Sincronizando progresso">
+		<div class="barra"></div>
+	</div>
+{/if}
+
 <!-- Páginas de artefato ocupam a tela toda acima das abas: o iframe tem a própria coluna. -->
-<main class="app" class:tela-cheia={page.url.pathname.startsWith('/artefato/')}>{@render children()}</main>
+<main class="app" class:tela-cheia={page.url.pathname.startsWith('/artefato/')} class:sem-abas={dentroDeIframe}>{@render children()}</main>
 
-<BarraAbas atual={aba} />
-
-<PopupEntrar />
+{#if !dentroDeIframe}
+	<BarraAbas atual={aba} />
+	<PopupEntrar />
+{/if}
 
 <style>
 	.app {
@@ -99,6 +81,11 @@
 		padding: 0;
 		min-height: 0;
 	}
+
+	.app.sem-abas {
+		padding-bottom: var(--espaco);
+	}
+
 
 	.aviso {
 		display: flex;
@@ -127,5 +114,27 @@
 		font-weight: 700;
 		text-decoration: underline;
 		cursor: pointer;
+	}
+
+	.sincronizando {
+		position: fixed;
+		top: 0;
+		left: 0;
+		right: 0;
+		height: 3px;
+		z-index: 9999;
+		overflow: hidden;
+	}
+
+	.barra {
+		height: 100%;
+		background: var(--cor-primaria);
+		animation: progresso 1.2s ease-in-out infinite;
+	}
+
+	@keyframes progresso {
+		0% { transform: translateX(-100%); width: 40%; }
+		50% { transform: translateX(60%); width: 40%; }
+		100% { transform: translateX(200%); width: 40%; }
 	}
 </style>
