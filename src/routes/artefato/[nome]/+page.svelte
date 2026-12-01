@@ -32,13 +32,20 @@
 				const a = (ev.target as Element | null)?.closest?.('a[href]');
 				const href = a?.getAttribute('href') ?? '';
 				const rota = a
-					? href.startsWith('/mapa/')
+					? href.startsWith('/mapa/') || href.startsWith('/questoes/')
 						? href
 						: rotaDoArtefato(href)
 					: null;
 				if (!rota || ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
 				ev.preventDefault();
-				void goto(rota);
+				// goto() roda no contexto do pai (este componente), mas links de /questoes/ e /mapa/
+				// devem sair do artefato — se goto falhar silenciosamente, a barra de abas duplica.
+				// Forçar a navegação via location do topo garante que o app inteiro troque de rota.
+				if (href.startsWith('/questoes/') || href.startsWith('/mapa/')) {
+					window.location.href = rota;
+				} else {
+					void goto(rota);
+				}
 			},
 			true
 		);
