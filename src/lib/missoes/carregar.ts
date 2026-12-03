@@ -3,7 +3,7 @@
  * arquivo (promessa compartilhada), falha sai do cache, e arquivo inválido é buscado uma vez de
  * novo sem cache (o service worker pode estar servindo uma cópia de antes de uma importação).
  */
-import { BASE_CONTEUDO, fetchJson, type Buscar } from '$lib/feed/conteudo';
+import { BASE_CONTEUDO, fetchJson, type Buscar } from '$lib/http';
 import type { Cargo, PlanoMissoes } from './tipos';
 
 const DIA_RE = /^\d{4}-\d{2}-\d{2}$/;

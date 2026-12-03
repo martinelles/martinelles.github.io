@@ -9,11 +9,11 @@
  * C1–C5 comuns aos cargos, e a P3 de cada um (`cd-e1`…`cd-e4`, `aud-e1`…`aud-e5`, `infra-e1`…`infra-e4`).
  */
 import { armazenamentoAtual } from '$lib/conta/sessao.svelte';
-import type { Cargo } from '$lib/missoes/tipos';
+import type { Cargo, IdEspecialidade } from '$lib/tipos-comuns';
+
+export type { IdEspecialidade } from '$lib/tipos-comuns';
 
 export const CHAVE_FOCO = 'painel-concurso:preferencias:v2';
-
-export type IdEspecialidade = 'ciencia-de-dados' | 'auditoria' | 'infraestrutura';
 
 export interface Especialidade {
 	id: IdEspecialidade;

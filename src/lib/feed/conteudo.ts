@@ -3,17 +3,11 @@
  * em lotes buscados sob demanda. Cada lote é buscado uma vez só (promessa compartilhada entre
  * chamadas concorrentes); lote que falha sai do cache para ser tentado de novo na próxima chamada.
  */
+import { getContext, setContext } from 'svelte';
 import type { Indice, Materia, Post } from './tipos';
+import { BASE_CONTEUDO, fetchJson, type Buscar } from '$lib/http';
 
-export const BASE_CONTEUDO = '/conteudo/';
-
-export type Buscar = (url: string) => Promise<unknown>;
-
-export async function fetchJson(url: string): Promise<unknown> {
-	const resposta = await fetch(url);
-	if (!resposta.ok) throw new Error(`HTTP ${resposta.status} em ${url}`);
-	return resposta.json();
-}
+export { BASE_CONTEUDO, fetchJson, type Buscar } from '$lib/http';
 
 export interface ResultadoPosts {
 	/** Posts encontrados, na ordem pedida. Id inexistente no índice ou no lote é ignorado. */
@@ -117,4 +111,14 @@ export function criarRepositorio(buscar: Buscar = fetchJson, base: string = BASE
 	}
 
 	return { indice, materias, posts };
+}
+
+const CHAVE_REPO = 'repositorio';
+
+export function definirRepositorio(repo: Repositorio): void {
+	setContext(CHAVE_REPO, repo);
+}
+
+export function obterRepositorio(): Repositorio {
+	return getContext<Repositorio>(CHAVE_REPO);
 }

@@ -3,15 +3,15 @@
 	// Foco de Estudo e Aparência ficam na tela /painel/ajustes, aberta pelo canto do cabeçalho.
 	// Missão de hoje e resumo do plano logo abaixo do cabeçalho: o plano de 61 dias das Missões, com as
 	// mesmas marcações da página (planos/2026-10-14-missao-unica.md).
-	import { getContext } from 'svelte';
 	import CabecalhoPainel from '$lib/componentes/CabecalhoPainel.svelte';
 	import GradeFerramentas from '$lib/componentes/GradeFerramentas.svelte';
 	import ProgressoEstudo from '$lib/componentes/ProgressoEstudo.svelte';
 	import MissaoDeHoje from '$lib/componentes/missoes/MissaoDeHoje.svelte';
 	import ResumoMissoes from '$lib/componentes/missoes/ResumoMissoes.svelte';
 	import { concursoCgu, dados } from '$lib/dados';
-	import { diasParaProva, hojeLocal } from '$lib/datas';
-	import type { Repositorio } from '$lib/feed/conteudo';
+	import { diasParaProva } from '$lib/datas';
+	import { hoje } from '$lib/hoje.svelte';
+	import { obterRepositorio } from '$lib/feed/conteudo';
 	import { topicosDa } from '$lib/feed/entrada';
 	import { estatisticas } from '$lib/feed/estatisticas';
 	import { ESPECIALIDADES, foco } from '$lib/feed/foco.svelte';
@@ -24,8 +24,8 @@
 	import { usarPlanoMissoes } from '$lib/missoes/estado.svelte';
 	import { marcasMissoes } from '$lib/missoes/marcas.svelte';
 
-	const repo = getContext<Repositorio>('repositorio');
-	const prazo = diasParaProva(concursoCgu.dataProva, hojeLocal());
+	const repo = obterRepositorio();
+	const prazo = $derived(diasParaProva(concursoCgu.dataProva, hoje.valor));
 
 	let materias = $state.raw<Materia[] | null>(null);
 	let indice = $state.raw<Indice | null>(null);
@@ -49,7 +49,7 @@
 
 	const numeros = $derived(estatisticas(dadosInteracoes(), indice ?? undefined));
 
-	const hoje = hojeLocal();
+	const hj = $derived(hoje.valor);
 	const missoes = usarPlanoMissoes();
 	const cargo = $derived(missoes.cargo);
 	const plano = $derived(missoes.plano);
@@ -99,7 +99,7 @@
 	{:else if erroPlano}
 		<p class="erro-plano" role="alert">{erroPlano}</p>
 	{:else}
-		<MissaoDeHoje {plano} {cargo} {hoje} {marcas} {questoesPorTopico} onmarcar={marcarMissao} />
+		<MissaoDeHoje {plano} {cargo} hoje={hj} {marcas} {questoesPorTopico} onmarcar={marcarMissao} />
 		{#if plano}
 			<ResumoMissoes {plano} {cargo} {marcas} />
 		{/if}

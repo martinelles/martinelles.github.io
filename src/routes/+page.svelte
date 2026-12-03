@@ -11,7 +11,7 @@
 
 <script lang="ts">
 	// Feed de estudo (FR-002): stories no topo, posts em rolagem infinita, fim sem repetição.
-	import { getContext, tick } from 'svelte';
+	import { tick } from 'svelte';
 	import { page } from '$app/state';
 	import BarraStories from '$lib/componentes/feed/BarraStories.svelte';
 	import Icone from '$lib/componentes/Icone.svelte';
@@ -22,7 +22,7 @@
 	import { usarPlanoMissoes } from '$lib/missoes/estado.svelte';
 	import { marcasMissoes } from '$lib/missoes/marcas.svelte';
 	import { hojeLocal } from '$lib/datas';
-	import type { Repositorio } from '$lib/feed/conteudo';
+	import { obterRepositorio } from '$lib/feed/conteudo';
 	import { naMateria, noTopico } from '$lib/feed/entrada';
 	import { materiaVistaHoje, ordenarStories } from '$lib/feed/estatisticas';
 	import { foco } from '$lib/feed/foco.svelte';
@@ -32,7 +32,7 @@
 	import { chaveFiltro, criarSessao, esquecerMostrados } from '$lib/feed/sessao.svelte';
 	import { TIPO_POR_INICIAL, type Filtro, type Indice, type Materia, type Post as PostFeed, type TipoPost as Tipo } from '$lib/feed/tipos';
 
-	const repo = getContext<Repositorio>('repositorio');
+	const repo = obterRepositorio();
 	const dia = hojeLocal();
 
 	// Chamada da missão do dia, do plano das Missões. Sem plano (rede), a chamada só não aparece.

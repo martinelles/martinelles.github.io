@@ -2,16 +2,16 @@
 	// Salvos (FR-012): do mais recente ao mais antigo, com as mesmas ações do feed.
 	// A lista é tirada ao abrir a aba: tirar o marcador aqui não some com o post na hora,
 	// para dar tempo de desfazer; ele sai na próxima visita.
-	import { getContext, untrack } from 'svelte';
+	import { untrack } from 'svelte';
 	import Icone from '$lib/componentes/Icone.svelte';
 	import Post from '$lib/componentes/feed/Post.svelte';
 	import { hojeLocal } from '$lib/datas';
-	import type { Repositorio } from '$lib/feed/conteudo';
+	import { obterRepositorio } from '$lib/feed/conteudo';
 	import { interacoes } from '$lib/feed/interacoes.svelte';
 	import { alternarCurtida, alternarSalvo, responderQuestao } from '$lib/feed/pedidoLogin.svelte';
 	import type { Materia, Post as PostFeed } from '$lib/feed/tipos';
 
-	const repo = getContext<Repositorio>('repositorio');
+	const repo = obterRepositorio();
 	const dia = hojeLocal();
 	const ids = untrack(() => interacoes.salvosOrdenados());
 

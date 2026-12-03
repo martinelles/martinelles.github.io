@@ -15,6 +15,7 @@ import { CHAVES_SINCRONIZADAS, nomeValido, normalizarNome } from './regras';
 export const CHAVE_USUARIO = 'painel-concurso:usuario:v1';
 
 let usuario = $state<string | null>(null);
+let sincronizando = $state(false);
 let atual: { local: Storage | null; sinc: StorageSincronizado | null } | null = null;
 
 function tentarLocalStorage(): Storage | null {
@@ -58,12 +59,15 @@ export function armazenamentoAtual(): Storage | null {
 export function sincronizarAoAbrir(recarregar: () => void): Promise<void> {
 	const { sinc } = iniciar();
 	if (!sinc) return (inicial = Promise.resolve());
+	sincronizando = true;
 	return (inicial = (async () => {
 		try {
 			await sinc.enviarPendentes();
 			if ((await sinc.trazer()).length) recarregar();
 		} catch {
 			// Sem rede ou API fora do ar: fica para a próxima abertura.
+		} finally {
+			sincronizando = false;
 		}
 	})());
 }
@@ -82,6 +86,9 @@ export const conta = {
 	get usuario(): string | null {
 		iniciar();
 		return usuario;
+	},
+	get sincronizando(): boolean {
+		return sincronizando;
 	},
 	/**
 	 * Confere que a API responde, grava o nome e abre `destino` numa carga nova (que traz o

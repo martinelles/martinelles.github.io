@@ -8,7 +8,7 @@
  */
 import { foco } from '$lib/feed/foco.svelte';
 import { dados } from '$lib/dados';
-import { hojeLocal } from '$lib/datas';
+import { hoje } from '$lib/hoje.svelte';
 import { planoAjustado } from './calculos';
 import { aulasPorCod } from './catalogo';
 import { carregarMissoes } from './carregar';
@@ -47,7 +47,7 @@ export function usarPlanoMissoes() {
 				extrasMissoes.todas(),
 				cargo,
 				marcasMissoes.todas(),
-				hojeLocal(),
+				hoje.valor,
 				aulasPorCod(dados.mentoria?.aulas ?? [], cargo)
 			);
 		} catch (e) {

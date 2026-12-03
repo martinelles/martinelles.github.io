@@ -3,8 +3,7 @@
  * (`scripts/importar/missoes.mjs`). Plano: planos/2026-10-14-missao-unica.md.
  */
 
-/** Cargo, na mesma forma da âncora das páginas (`#cd`, `#aud`). */
-export type Cargo = 'cd' | 'aud';
+export type { Cargo } from '$lib/tipos-comuns';
 
 export type TipoBloco = 'novo' | 'rev' | 'disc' | 'sim' | 'q';
 

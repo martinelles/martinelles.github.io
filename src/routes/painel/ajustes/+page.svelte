@@ -2,15 +2,14 @@
 	// Ajustes (FR-003 a FR-005): Foco de Estudo e Aparência, fora da primeira página do painel; e a Conta
 	// (login por nome, planos/2026-10-13-login-por-nome-backend-cloudflare.md).
 	import ContaAjustes from '$lib/componentes/ContaAjustes.svelte';
-	import { getContext } from 'svelte';
 	import FocoEstudo from '$lib/componentes/FocoEstudo.svelte';
 	import Icone from '$lib/componentes/Icone.svelte';
 	import SeletorTema from '$lib/componentes/SeletorTema.svelte';
-	import type { Repositorio } from '$lib/feed/conteudo';
+	import { obterRepositorio } from '$lib/feed/conteudo';
 	import { ESPECIALIDADES, foco } from '$lib/feed/foco.svelte';
 	import type { Materia } from '$lib/feed/tipos';
 
-	const repo = getContext<Repositorio>('repositorio');
+	const repo = obterRepositorio();
 	let materias = $state.raw<Materia[] | null>(null);
 	let falhaMaterias = $state(false);
 	function carregarMaterias(): void {

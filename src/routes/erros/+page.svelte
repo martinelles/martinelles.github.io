@@ -4,18 +4,18 @@
 	// na próxima visita (2 acertos de re-treino). A resposta do feed continua sendo a primeira; a
 	// re-resposta é do caderno e não passa pelo popup de login: é leitura de progresso, como o resto
 	// da página.
-	import { getContext, untrack } from 'svelte';
+	import { untrack } from 'svelte';
 	import Icone from '$lib/componentes/Icone.svelte';
 	import Post from '$lib/componentes/feed/Post.svelte';
 	import { hojeLocal } from '$lib/datas';
-	import type { Repositorio } from '$lib/feed/conteudo';
+	import { obterRepositorio } from '$lib/feed/conteudo';
 	import { ACERTOS_PARA_DOMINAR, erros } from '$lib/feed/erros.svelte';
 	import type { Resposta } from '$lib/feed/interacoes.svelte';
 	import { interacoes } from '$lib/feed/interacoes.svelte';
 	import { alternarCurtida, alternarSalvo } from '$lib/feed/pedidoLogin.svelte';
 	import type { Materia, Post as PostFeed } from '$lib/feed/tipos';
 
-	const repo = getContext<Repositorio>('repositorio');
+	const repo = obterRepositorio();
 	const dia = hojeLocal();
 	const ids = untrack(() => erros.registrados());
 

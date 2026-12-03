@@ -3,7 +3,7 @@
  * (saída da importação em `static/conteudo/`).
  */
 
-import type { IdEspecialidade } from './foco.svelte';
+import type { IdEspecialidade } from '$lib/tipos-comuns';
 
 export type TipoPost = 'questao' | 'lei' | 'resumo' | 'flashcard';
 export type InicialTipo = 'q' | 'l' | 'r' | 'f';
